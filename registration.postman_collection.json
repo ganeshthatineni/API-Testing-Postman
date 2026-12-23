@@ -1,0 +1,402 @@
+{
+  "info": {
+    "name": "Event registration | Two-seat workshop",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3100"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Check 2 seats available",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/event"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"Response matches booking rule\", () => {",
+              "  const data = pm.response.json();",
+              "  pm.expect(data).to.deep.equal({\"capacity\": 2, \"available\": 2});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 invalid_member",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/registrations",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"member\": 0}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"Response matches booking rule\", () => {",
+              "  const data = pm.response.json();",
+              "  pm.expect(data).to.deep.equal({\"error\": \"invalid_member\"});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Reserve for member 101",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/registrations",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"member\": 101}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"Response matches booking rule\", () => {",
+              "  const data = pm.response.json();",
+              "  pm.expect(data.id).to.match(/^[a-f0-9-]{36}$/);",
+              "  pm.expect(data.member).to.equal(101);",
+              "  pm.collectionVariables.set(\"a\", data.id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Read first booking",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/registrations/{{a}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"Response matches booking rule\", () => {",
+              "  const data = pm.response.json();",
+              "  pm.expect(data).to.deep.equal({\"id\": pm.collectionVariables.get(\"a\"), \"member\": 101});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 duplicate",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/registrations",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"member\": 101}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"Response matches booking rule\", () => {",
+              "  const data = pm.response.json();",
+              "  pm.expect(data).to.deep.equal({\"error\": \"duplicate\"});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Check 1 seats available",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/event"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"Response matches booking rule\", () => {",
+              "  const data = pm.response.json();",
+              "  pm.expect(data).to.deep.equal({\"capacity\": 2, \"available\": 1});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Reserve for member 102",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/registrations",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"member\": 102}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"Response matches booking rule\", () => {",
+              "  const data = pm.response.json();",
+              "  pm.expect(data.id).to.match(/^[a-f0-9-]{36}$/);",
+              "  pm.expect(data.member).to.equal(102);",
+              "  pm.collectionVariables.set(\"b\", data.id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Check 0 seats available",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/event"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"Response matches booking rule\", () => {",
+              "  const data = pm.response.json();",
+              "  pm.expect(data).to.deep.equal({\"capacity\": 2, \"available\": 0});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 full",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/registrations",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"member\": 103}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"Response matches booking rule\", () => {",
+              "  const data = pm.response.json();",
+              "  pm.expect(data).to.deep.equal({\"error\": \"full\"});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Cancel first booking",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/registrations/{{a}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"Response matches booking rule\", () => {",
+              "  const data = pm.response.json();",
+              "  pm.expect(data).to.deep.equal({\"cancelled\": pm.collectionVariables.get(\"a\")});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Read cancelled booking",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/registrations/{{a}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"Response matches booking rule\", () => {",
+              "  const data = pm.response.json();",
+              "  pm.expect(data).to.deep.equal({\"error\": \"not_found\"});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Check 1 seats available",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/event"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"Response matches booking rule\", () => {",
+              "  const data = pm.response.json();",
+              "  pm.expect(data).to.deep.equal({\"capacity\": 2, \"available\": 1});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Reserve for member 103",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/registrations",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"member\": 103}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"Response matches booking rule\", () => {",
+              "  const data = pm.response.json();",
+              "  pm.expect(data.id).to.match(/^[a-f0-9-]{36}$/);",
+              "  pm.expect(data.member).to.equal(103);",
+              "  pm.collectionVariables.set(\"c\", data.id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Check 0 seats available",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/event"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON response\", () => pm.response.to.be.json);",
+              "pm.test(\"Response matches booking rule\", () => {",
+              "  const data = pm.response.json();",
+              "  pm.expect(data).to.deep.equal({\"capacity\": 2, \"available\": 0});",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

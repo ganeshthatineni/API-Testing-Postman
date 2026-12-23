@@ -1,0 +1,7 @@
+{
+  "name": "event-registration-qa",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "start": "node server.js", "test": "node test.js" },
+  "devDependencies": { "newman": "6.2.1" }
+}

@@ -1,0 +1,107 @@
+newman
+
+Event registration | Two-seat workshop
+
+→ 01 Check 2 seats available
+  GET http://127.0.0.1:39097/event [200 OK, 191B, 145ms]
+  ✓  HTTP 200
+  ✓  JSON response
+  ✓  Response matches booking rule
+
+→ 02 invalid_member
+  POST http://127.0.0.1:39097/registrations [422 Unprocessable Entity, 207B, 15ms]
+  ✓  HTTP 422
+  ✓  JSON response
+  ✓  Response matches booking rule
+
+→ 03 Reserve for member 101
+  POST http://127.0.0.1:39097/registrations [201 Created, 226B, 15ms]
+  ✓  HTTP 201
+  ✓  JSON response
+  ✓  Response matches booking rule
+
+→ 04 Read first booking
+  GET http://127.0.0.1:39097/registrations/22e5169f-7266-46c8-8197-5152ea7c2644 [200 OK, 221B, 8ms]
+  ✓  HTTP 200
+  ✓  JSON response
+  ✓  Response matches booking rule
+
+→ 05 duplicate
+  POST http://127.0.0.1:39097/registrations [409 Conflict, 190B, 6ms]
+  ✓  HTTP 409
+  ✓  JSON response
+  ✓  Response matches booking rule
+
+→ 06 Check 1 seats available
+  GET http://127.0.0.1:39097/event [200 OK, 191B, 8ms]
+  ✓  HTTP 200
+  ✓  JSON response
+  ✓  Response matches booking rule
+
+→ 07 Reserve for member 102
+  POST http://127.0.0.1:39097/registrations [201 Created, 226B, 13ms]
+  ✓  HTTP 201
+  ✓  JSON response
+  ✓  Response matches booking rule
+
+→ 08 Check 0 seats available
+  GET http://127.0.0.1:39097/event [200 OK, 191B, 24ms]
+  ✓  HTTP 200
+  ✓  JSON response
+  ✓  Response matches booking rule
+
+→ 09 full
+  POST http://127.0.0.1:39097/registrations [409 Conflict, 185B, 6ms]
+  ✓  HTTP 409
+  ✓  JSON response
+  ✓  Response matches booking rule
+
+→ 10 Cancel first booking
+  DELETE http://127.0.0.1:39097/registrations/22e5169f-7266-46c8-8197-5152ea7c2644 [200 OK, 215B, 12ms]
+  ✓  HTTP 200
+  ✓  JSON response
+  ✓  Response matches booking rule
+
+→ 11 Read cancelled booking
+  GET http://127.0.0.1:39097/registrations/22e5169f-7266-46c8-8197-5152ea7c2644 [404 Not Found, 191B, 4ms]
+  ✓  HTTP 404
+  ✓  JSON response
+  ✓  Response matches booking rule
+
+→ 12 Check 1 seats available
+  GET http://127.0.0.1:39097/event [200 OK, 191B, 5ms]
+  ✓  HTTP 200
+  ✓  JSON response
+  ✓  Response matches booking rule
+
+→ 13 Reserve for member 103
+  POST http://127.0.0.1:39097/registrations [201 Created, 226B, 9ms]
+  ✓  HTTP 201
+  ✓  JSON response
+  ✓  Response matches booking rule
+
+→ 14 Check 0 seats available
+  GET http://127.0.0.1:39097/event [200 OK, 191B, 8ms]
+  ✓  HTTP 200
+  ✓  JSON response
+  ✓  Response matches booking rule
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                14 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                14 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 0 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │                42 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 1294ms                                     │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 508B (approx)                             │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 19ms [min: 4ms, max: 145ms, s.d.: 35ms] │
+└────────────────────────────────────────────────────────────────┘
